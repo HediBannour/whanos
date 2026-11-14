@@ -1,0 +1,3 @@
+FROM node
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app

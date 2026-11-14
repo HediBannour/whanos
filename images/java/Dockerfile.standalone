@@ -1,0 +1,16 @@
+FROM openjdk AS build
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends maven ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY app/ /app/
+RUN mvn -B -DskipTests package
+
+FROM openjdk
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app
+COPY --from=build /app/target/app.jar /app/app.jar
+
+CMD ["java", "-jar", "app.jar"]

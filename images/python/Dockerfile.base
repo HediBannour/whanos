@@ -1,0 +1,3 @@
+FROM python
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app

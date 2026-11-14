@@ -1,0 +1,7 @@
+workflow-aggregator:latest
+git:latest
+docker-workflow:latest
+job-dsl:latest
+role-strategy:latest
+configuration-as-code:latest
+parameterized-trigger:latest

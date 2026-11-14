@@ -1,0 +1,102 @@
+- name: Deploy Whanos
+  hosts: localhost
+  become: yes
+  
+  vars:
+    registry_port: 5000
+    jenkins_port: 8080
+  
+  tasks:
+    - name: Start Docker
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+    
+    - name: Install docker lib
+      pip:
+        name: docker
+        executable: pip3
+    
+    - name: Add users to docker group
+      user:
+        name: "{{ item }}"
+        groups: docker
+        append: yes
+      loop:
+        - "{{ lookup('env', 'USER') }}"
+        - jenkins
+    
+    - name: Create directories
+      file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - /var/lib/docker-registry
+        - /var/lib/jenkins
+        - /opt/whanos/images
+        - /opt/whanos/scripts
+    
+    - name: Configure insecure registry
+      copy:
+        content: '{"insecure-registries": ["localhost:5000"]}'
+        dest: /etc/docker/daemon.json
+      register: docker_conf
+    
+    - name: Restart Docker
+      systemd:
+        name: docker
+        state: restarted
+      when: docker_conf.changed
+    
+    - name: Copy images
+      synchronize:
+        src: "{{ playbook_dir }}/../images/"
+        dest: /opt/whanos/images/
+      delegate_to: localhost
+      ignore_errors: no
+
+    - name: Copy scripts
+      synchronize:
+        src: "{{ playbook_dir }}/../scripts/"
+        dest: /opt/whanos/scripts/
+      delegate_to: localhost
+      ignore_errors: yes
+      when: ansible_stat.exists
+      vars:
+        ansible_stat: "{{ lookup('file', playbook_dir + '/../scripts', errors='ignore') | default('', true) }}"
+
+    - name: Remove old containers
+      command: docker rm -f {{ item }}
+      loop:
+        - jenkins
+        - docker-registry
+      ignore_errors: yes
+    
+    - name: Start registry
+      command: >
+        docker run -d --name docker-registry --restart always
+        -p 5000:5000 -v /var/lib/docker-registry:/var/lib/registry
+        registry:2
+    
+    - name: Start jenkins
+      command: >
+        docker run -d --name jenkins --restart always --user root
+        -p 8080:8080 -p 50000:50000
+        -v /var/lib/jenkins:/var/jenkins_home
+        -v /var/run/docker.sock:/var/run/docker.sock
+        -v /opt/whanos/images:/whanos/images:ro
+        -v /opt/whanos/scripts:/whanos/scripts:ro
+        -e JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+        jenkins/jenkins:lts
+    
+    - name: Wait for Jenkins to be ready
+      wait_for:
+        port: 8080
+        delay: 10
+    
+    - name: Display info
+      debug:
+        msg:
+          - "Jenkins: http://localhost:8080"
+          - "Registry: localhost:5000"

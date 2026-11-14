@@ -1,0 +1,21 @@
+FROM debian AS build
+SHELL ["/bin/bash", "-c"]
+WORKDIR /build
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends git cmake build-essential libncurses-dev ca-certificates && \
+    git clone --depth 1 https://github.com/VorpalBlade/cfunge.git && \
+    cmake -S cfunge -B cfunge-build && \
+    cmake --build cfunge-build --config Release --parallel && \
+    strip cfunge-build/cfunge && \
+    rm -rf /var/lib/apt/lists/*
+
+FROM debian
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libncurses6 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /build/cfunge-build/cfunge /usr/local/bin/cfunge
+
+ENTRYPOINT ["cfunge"]

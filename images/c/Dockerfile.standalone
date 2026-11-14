@@ -1,0 +1,12 @@
+FROM gcc AS build
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app
+COPY Makefile .
+COPY app/ app/
+RUN make && test -f compiled-app
+
+FROM debian
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app
+COPY --from=build /app/compiled-app .
+CMD ["./compiled-app"]

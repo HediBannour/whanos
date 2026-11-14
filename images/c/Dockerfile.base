@@ -1,0 +1,3 @@
+FROM gcc
+SHELL ["/bin/bash", "-c"]
+WORKDIR /app
