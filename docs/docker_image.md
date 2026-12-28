@@ -2,7 +2,6 @@
 # Whanos Docker Images — Technical Summary
 
 This document describes how to build and use Whanos-compatible Docker images.
-It is intentionally concise and focuses on the mandatory requirements from the project specification.
 
 ## 1. Prerequisites
 - Docker 20.10 or newer
@@ -27,7 +26,7 @@ docker build -t whanos-befunge - < befunge/Dockerfile.base
 ```
 
 All base images must:
-- Be based on an **official image** (e.g. `debian`, `openjdk`, `node`, `python`).
+- Be based on an **official image** (e.g. `debian`, `maven`, `node`, `python`).
 - Use **Bash** as the shell (`SHELL ["/bin/bash", "-c"]`).
 - Work under `/app` as the default directory.
 - Contain only what is necessary for execution.
@@ -40,7 +39,7 @@ Standalone images allow direct execution of applications without user-defined Do
 
 ```bash
 # Example build (Python)
-docker build -t whanos-python-standalone -f images/python/Dockerfile.standalone .
+docker build -t whanos-python-standalone -f images/python/Dockerfile.standalone examples/python
 ```
 
 Each standalone image must:
@@ -68,7 +67,7 @@ your-project/
 ├── requirements.txt     # For Python
 ├── package.json         # For JavaScript
 ├── pom.xml              # For Java (inside app/)
-├── whanos.yml           # Optional Kubernetes deployment config
+├── whanos.yml           # Optional deployment settings
 └── Dockerfile           # Optional user customization
 ```
 
@@ -76,7 +75,7 @@ your-project/
 
 ## 5. Deployment configuration (whanos.yml)
 
-When a `whanos.yml` file exists at the repository root, it defines how the application is deployed to Kubernetes.
+When a `whanos.yml` file exists at the repository root, `whanos.sh` sends it with the name of the image to a deployment service on port 3030. That service, which talks to Kubernetes, is not in this repository.
 
 ```yaml
 deployment:
@@ -89,8 +88,6 @@ deployment:
     - 8080
 ```
 
-If ports are defined, they must be accessible from outside the cluster.
-
 ---
 
 ## 6. Summary and best practices
@@ -100,5 +97,3 @@ If ports are defined, they must be accessible from outside the cluster.
 - **Official images only**: do not use third-party bases.
 - **Clean images**: remove temporary build data and unnecessary packages.
 - **Follow the directory structure** required by Whanos for automatic detection.
-
-This document covers all Docker requirements necessary for the Whanos defense.

@@ -1,24 +1,22 @@
-version: '3.8'
 services:
   jenkins:
     build: .
     user: root
     ports:
-      - "8080:8080"
-      - "50000:50000"
+      - "127.0.0.1:8080:8080"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - jenkins_home:/var/jenkins_home
       - ../images:/images:ro
     environment:
-      - ADMIN_PASSWORD=admin
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?choose the password of the Jenkins administrator}
     networks:
       - whanos
 
   registry:
     image: registry:2
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     volumes:
       - registry_data:/var/lib/registry
     networks:

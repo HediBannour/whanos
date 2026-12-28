@@ -27,7 +27,7 @@ if [ "$LAST_HASH" != "$CURRENT_HASH" ]; then
     echo "language: $LANGUAGE"
 
     if [ -f "./Dockerfile" ]; then
-        echo "Buil with Dockerfile"
+        echo "Build with the Dockerfile of the project"
         docker build . -t whanos-project-"$PROJECT_NAME"
     else
         echo "Build with Whanos standalone image"
@@ -45,13 +45,13 @@ if [ "$LAST_HASH" != "$CURRENT_HASH" ]; then
              -X POST \
              -d "{\"image\":\"localhost:5000/whanos-project-$PROJECT_NAME\",\"config\":\"$CONFIG_BASE64\",\"name\":\"$PROJECT_NAME\"}" \
              http://localhost:3030/deployments \
-             && echo "Deployment kuber"
+             && echo "deployment requested"
     fi
 
     mkdir -p "$HASH_DIR"
     echo "$CURRENT_HASH" > "$HASH_FILE"
-    echo "last commit is stocked"
+    echo "commit saved"
 
 else
-    echo "no commit detected, no build"
+    echo "no new commit, no build"
 fi

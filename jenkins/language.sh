@@ -1,3 +1,4 @@
+#!/bin/bash
 
 EXTENSIONS=("c:Makefile" "java:app/pom.xml" "javascript:package.json" "python:requirements.txt" "befunge:app/main.bf")
 

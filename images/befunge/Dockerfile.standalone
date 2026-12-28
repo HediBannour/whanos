@@ -1,4 +1,4 @@
-FROM debian AS build
+FROM debian:12 AS build
 SHELL ["/bin/bash", "-c"]
 WORKDIR /build
 RUN apt-get update && \
@@ -9,7 +9,7 @@ RUN apt-get update && \
     strip cfunge-build/cfunge && \
     rm -rf /var/lib/apt/lists/*
 
-FROM debian
+FROM debian:12
 SHELL ["/bin/bash", "-c"]
 WORKDIR /app
 RUN apt-get update && \
@@ -17,7 +17,7 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /build/cfunge-build/cfunge /usr/local/bin/cfunge
-COPY app/ /app/
+COPY app/ app/
 
 ENTRYPOINT ["cfunge"]
 CMD ["app/main.bf"]

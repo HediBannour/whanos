@@ -35,11 +35,13 @@ The Whanos Jenkins infrastructure is composed of two main services:
 From the `jenkins/` directory:
 
 ```bash
-docker compose up -d --build
+ADMIN_PASSWORD=choose-a-password docker compose up -d --build
 
 ```
 
-To stop the build:
+Jenkins then answers on http://localhost:8080, with the user `admin`.
+
+To stop it:
 
 ```bash
 docker compose down
