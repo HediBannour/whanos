@@ -29,7 +29,7 @@ Then open http://localhost:8080 and log in as `admin`. The job `link-project` ad
 
 ## Corrected after the project
 
-In December 2026 the C, Java and Python images were built and run again, and these points were corrected:
+In December 2026 the C, Java, Python, Befunge and Jenkins images were built and started again, and these points were corrected:
 
 - the Java images, whose official base image (`openjdk`) no longer exists;
 - the Befunge images, which no longer compiled with the latest Debian;
@@ -39,7 +39,6 @@ In December 2026 the C, Java and Python images were built and run again, and the
 
 ## Known limits
 
-- The corrected Befunge and Jenkins images have not been built again yet.
 - The deployment on Kubernetes is not in this repository. When a project has a `whanos.yml`, `whanos.sh` only sends it to a service on port 3030.
 - `ansible/deploy.yml` is the first version of the installation, for a machine used only for Whanos: it replaces `/etc/docker/daemon.json` and the containers named `jenkins` and `docker-registry`, and starts Jenkins without the jobs.
 
